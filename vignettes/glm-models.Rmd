@@ -72,7 +72,7 @@ For maximum flexibility, use the gretaR DSL directly.
 
 ### Linear Regression (DSL)
 
-```{r linear-dsl}
+```{r linear-dsl, message = FALSE}
 library(gretaR)
 
 set.seed(123)

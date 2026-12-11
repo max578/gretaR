@@ -29,7 +29,7 @@ $$y_{ij} = \alpha_j + \epsilon_{ij}, \quad \epsilon_{ij} \sim N(0, \sigma^2)$$
 
 $$\alpha_j \sim N(\mu, \tau^2)$$
 
-```{r random-intercepts}
+```{r random-intercepts, message = FALSE}
 library(gretaR)
 
 # Simulate grouped data

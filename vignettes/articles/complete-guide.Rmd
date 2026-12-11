@@ -45,7 +45,7 @@ remotes::install_github("max578/gretaR")
 torch::install_torch()
 ```
 
-```{r install-load}
+```{r install-load, message = FALSE}
 # Load
 library(gretaR)
 ```

@@ -45,7 +45,7 @@ torch::install_torch()
 Suppose we observe data from a normal distribution and want to estimate
 the mean and standard deviation.
 
-```{r normal-model}
+```{r normal-model, message = FALSE}
 library(gretaR)
 
 # Simulate data

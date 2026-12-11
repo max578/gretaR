@@ -6,6 +6,10 @@
 
 #' @noRd
 .onAttach <- function(libname, pkgname) {
+  packageStartupMessage(
+    pkgname, " ", utils::packageVersion(pkgname), "\n",
+    "  Development release: all exports are experimental, and it is not on CRAN."
+  )
   if (!torch::torch_is_installed()) {
     packageStartupMessage(
       "gretaR requires the torch backend. Run torch::install_torch() to set up."

@@ -1,3 +1,8 @@
+# gretaR (development version)
+
+* Attaching the package prints a message: this is a development release, all
+  exports are experimental, and it is not on CRAN.
+
 # gretaR 0.5.2
 
 ## Documentation
