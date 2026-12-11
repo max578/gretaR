@@ -82,26 +82,28 @@ test_that("dense metric recovers a correlated posterior and out-mixes diagonal",
     model_from_arrays(list(b1, b2, s), likelihood = yd, names = c("b1", "b2", "s"))
   }
 
-  fd <- mcmc(build(), n_samples = 400L, warmup = 600L, chains = 2L,
-             sampler = "nuts", metric = "diag", seed = 7L, verbose = FALSE)
-  fe <- mcmc(build(), n_samples = 400L, warmup = 600L, chains = 2L,
-             sampler = "nuts", metric = "dense", seed = 7L, verbose = FALSE)
-  sd_ <- posterior::summarise_draws(fd$draws)
-  se <- posterior::summarise_draws(fe$draws)
+  run <- function(metric, seed) {
+    fit <- mcmc(build(), n_samples = 400L, warmup = 600L, chains = 2L,
+                sampler = "nuts", metric = metric, seed = seed, verbose = FALSE)
+    posterior::summarise_draws(fit$draws)
+  }
+  # Three seeds: the ESS of one short run varies enough to reverse the order.
+  seeds <- c(7L, 8L, 9L)
+  sd_ <- lapply(seeds, run, metric = "diag")
+  se <- lapply(seeds, run, metric = "dense")
 
-  # Correctness: dense recovers the truth and converges.
-  b1e <- se[se$variable == "b1", ]
-  b2e <- se[se$variable == "b2", ]
-  expect_lt(abs(b1e$mean - 1.0), 0.2)
-  expect_lt(abs(b2e$mean - 0.5), 0.2)
-  expect_lt(max(se$rhat, na.rm = TRUE), 1.1)
+  # Correctness: dense recovers the truth and converges, for every seed.
+  for (z in se) {
+    expect_lt(abs(z$mean[z$variable == "b1"] - 1.0), 0.2)
+    expect_lt(abs(z$mean[z$variable == "b2"] - 0.5), 0.2)
+    expect_lt(max(z$rhat), 1.1)
+  }
 
   # Payoff: dense mixes the correlated pair better than diagonal. The noise
-  # scale s is left out: neither metric targets it, and its ESS varies by
-  # platform enough to flip a comparison that includes it.
-  pair <- c("b1", "b2")
-  expect_gt(min(se$ess_bulk[se$variable %in% pair]),
-            min(sd_$ess_bulk[sd_$variable %in% pair]))
+  # scale s is left out: neither metric targets it.
+  pair_ess <- function(z) min(z$ess_bulk[z$variable %in% c("b1", "b2")])
+  expect_gt(sum(vapply(se, pair_ess, numeric(1))),
+            sum(vapply(sd_, pair_ess, numeric(1))))
 })
 
 test_that("mcmc rejects an unknown metric", {

@@ -163,6 +163,7 @@ batched_hmc_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
   # per-chain dual-averaging state
   eps <- rep(0.25, chains)
   H_bar <- rep(0, chains)
+  adapt_start <- 0L # iteration at which dual averaging last (re)started
   log_eps_bar <- log(eps)
   mu <- log(10 * eps)
   gamma <- 0.05
@@ -204,11 +205,12 @@ batched_hmc_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
     divergences[iter, ] <- divergent
 
     if (iter <= warmup) {
-      w <- 1 / (iter + t0)
+      m_iter <- iter - adapt_start
+      w <- 1 / (m_iter + t0)
       H_bar <- (1 - w) * H_bar + w * (target_accept - a_stat)
-      log_eps <- mu - (sqrt(iter) / gamma) * H_bar
+      log_eps <- mu - (sqrt(m_iter) / gamma) * H_bar
       eps <- exp(log_eps)
-      m_w <- iter^(-kappa)
+      m_w <- m_iter^(-kappa)
       log_eps_bar <- m_w * log_eps + (1 - m_w) * log_eps_bar
       if (iter >= phase2 && iter < phase3) {
         warm_draws[[length(warm_draws) + 1]] <- as.matrix(as_array(theta$cpu()))
@@ -221,6 +223,7 @@ batched_hmc_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
         mu <- log(10 * eps)
         log_eps_bar <- log(eps)
         H_bar <- rep(0, chains)
+        adapt_start <- iter
       }
       if (iter == warmup) eps <- exp(log_eps_bar)
     } else {
@@ -321,6 +324,7 @@ batched_chees_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
   # per-chain dual-averaging state (step size eps)
   eps <- rep(0.25, chains)
   H_bar <- rep(0, chains)
+  adapt_start <- 0L # iteration at which dual averaging last (re)started
   log_eps_bar <- log(eps)
   mu <- log(10 * eps)
   gamma <- 0.05
@@ -404,11 +408,12 @@ batched_chees_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
     theta_bar <- bar_decay * theta_bar + (1 - bar_decay) * theta$mean(dim = 1L, keepdim = TRUE)
 
     if (iter <= warmup) {
-      w <- 1 / (iter + t0)
+      m_iter <- iter - adapt_start
+      w <- 1 / (m_iter + t0)
       H_bar <- (1 - w) * H_bar + w * (target_accept - a_stat)
-      log_eps <- mu - (sqrt(iter) / gamma) * H_bar
+      log_eps <- mu - (sqrt(m_iter) / gamma) * H_bar
       eps <- exp(log_eps)
-      m_w <- iter^(-kappa)
+      m_w <- m_iter^(-kappa)
       log_eps_bar <- m_w * log_eps + (1 - m_w) * log_eps_bar
       if (iter >= phase2 && iter < phase3) {
         warm_draws[[length(warm_draws) + 1]] <- as.matrix(as_array(theta$cpu()))
@@ -421,6 +426,7 @@ batched_chees_sampler <- function(model, n_samples = 1000L, warmup = 1000L,
         mu <- log(10 * eps)
         log_eps_bar <- log(eps)
         H_bar <- rep(0, chains)
+        adapt_start <- iter
       }
       if (iter == warmup) {
         eps <- exp(log_eps_bar)

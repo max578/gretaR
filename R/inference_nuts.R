@@ -59,6 +59,7 @@ nuts_sampler <- function(model, n_samples = 1000L, warmup = 500L,
     # Dual averaging state
     log_eps_bar <- log(eps)
     H_bar <- 0
+    adapt_start <- 0L # iteration at which dual averaging last (re)started
     mu <- log(10 * eps)
     gamma_da <- 0.05
     t0 <- 10
@@ -96,7 +97,7 @@ nuts_sampler <- function(model, n_samples = 1000L, warmup = 500L,
       # Warmup adaptation
       if (iter <= warmup) {
         # Step-size dual averaging
-        m_iter <- iter
+        m_iter <- iter - adapt_start
         w <- 1 / (m_iter + t0)
         H_bar <- (1 - w) * H_bar + w * (target_accept - tree$accept_stat)
         log_eps <- mu - (sqrt(m_iter) / gamma_da) * H_bar
@@ -125,6 +126,7 @@ nuts_sampler <- function(model, n_samples = 1000L, warmup = 500L,
           mu <- log(10 * eps)
           log_eps_bar <- log(eps)
           H_bar <- 0
+          adapt_start <- iter
         }
 
         # End of warmup: finalise step size
