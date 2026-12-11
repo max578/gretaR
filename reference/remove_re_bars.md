@@ -27,6 +27,6 @@ A formula with bar terms removed.
 ``` r
 remove_re_bars(y ~ x + (1 | group))
 #> y ~ x
-#> <environment: 0x5b1469232788>
+#> <environment: 0x646b89be9d50>
 # y ~ x
 ```

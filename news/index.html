@@ -43,7 +43,11 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gretar-development-version">gretaR (development version)<a class="anchor" aria-label="anchor" href="#gretar-development-version"></a></h2>
 <ul><li>Attaching the package prints a message: this is a development release, all exports are experimental, and it is not on CRAN.</li>
+</ul><div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>All four samplers now tune the step size properly after the mass matrix is estimated late in warmup. The search for the step size restarted there, but its iteration counter did not, so the step stayed near the first rough guess. With NUTS and HMC some chains then accepted far fewer proposals than <code>target_accept</code> asks for, mixed poorly, and in the worst case did not converge (R-hat 1.8, with many divergences). The batched samplers took shorter steps than they needed. Runs with a fixed <code>seed</code> give different draws from earlier versions. If an earlier fit showed a high R-hat or divergences, run it again.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.2" id="gretar-052">gretaR 0.5.2<a class="anchor" aria-label="anchor" href="#gretar-052"></a></h2>
 <div class="section level3">

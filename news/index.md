@@ -5,6 +5,19 @@
 - Attaching the package prints a message: this is a development release,
   all exports are experimental, and it is not on CRAN.
 
+### Bug fixes
+
+- All four samplers now tune the step size properly after the mass
+  matrix is estimated late in warmup. The search for the step size
+  restarted there, but its iteration counter did not, so the step stayed
+  near the first rough guess. With NUTS and HMC some chains then
+  accepted far fewer proposals than `target_accept` asks for, mixed
+  poorly, and in the worst case did not converge (R-hat 1.8, with many
+  divergences). The batched samplers took shorter steps than they
+  needed. Runs with a fixed `seed` give different draws from earlier
+  versions. If an earlier fit showed a high R-hat or divergences, run it
+  again.
+
 ## gretaR 0.5.2
 
 ### Documentation
